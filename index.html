@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caesar Cipher | Information Security Project</title>
+<style>
+:root{--navy:#14213d;--blue:#2563eb;--pale:#eff6ff;--ink:#172033;--muted:#64748b;--line:#dbe3ef;--white:#fff;--green:#087f5b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f7fb;color:var(--ink);line-height:1.6}
+header{background:linear-gradient(125deg,#14213d,#1d4ed8);color:white;padding:42px 20px}
+.hero,.container{max-width:1050px;margin:auto}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:bold;color:#bfdbfe}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.15;margin:10px 0}
+header p{max-width:700px;color:#e0eaff;margin:12px 0 0}
+.container{padding:26px 18px 50px}.notice{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:14px 16px;margin-bottom:22px;color:#7c2d12}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 5px 18px rgba(15,23,42,.04);margin-bottom:18px}
+h2{font-size:22px;margin:0 0 12px;color:var(--navy)}h3{font-size:17px;margin:18px 0 6px;color:var(--navy)}
+p{margin:8px 0}.muted{color:var(--muted)}label{display:block;font-weight:bold;margin:12px 0 6px}
+textarea,input{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:12px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:105px;resize:vertical}
+input[type=number]{max-width:150px}
+button{border:0;border-radius:9px;background:var(--blue);color:white;padding:11px 17px;font-weight:bold;font-size:14px;cursor:pointer;margin:8px 7px 0 0}
+button.secondary{background:#e8eefb;color:#1e40af}button:hover{filter:brightness(.95)}
+.result{background:#f1f5f9;border:1px dashed #94a3b8;border-radius:9px;padding:13px;min-height:48px;overflow-wrap:anywhere;margin-top:10px;white-space:pre-wrap}
+.pill{display:inline-block;background:var(--pale);color:#1d4ed8;padding:4px 9px;border-radius:30px;font-size:12px;font-weight:bold;margin:3px}
+ul{padding-left:22px}li{margin:6px 0}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f1f5f9}
+.alphabet{font-family:monospace;overflow-wrap:anywhere;background:#f8fafc;padding:12px;border-radius:8px}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.card{padding:17px}header{padding:32px 18px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hero">
+    <div class="eyebrow">Information Security • Interactive Learning Project</div>
+    <h1>Caesar Cipher</h1>
+    <p>An educational website to understand substitution encryption, test encryption and decryption, and learn about the cipher's security weaknesses.</p>
+    <div style="margin-top:16px"><span class="pill">Encryption</span><span class="pill">Decryption</span><span class="pill">Security Analysis</span></div>
+  </div>
+</header>
+<main class="container">
+  <div class="notice"><strong>Security note:</strong> Caesar Cipher is a historical learning technique. It is not secure for protecting real or sensitive information.</div>
+
+  <section class="card">
+    <h2>1. Try the Caesar Cipher</h2>
+    <p class="muted">Enter a message and a shift value. Encryption moves letters forward; decryption moves them backward. Spaces, numbers, punctuation, and letter case are preserved.</p>
+    <label for="message">Your message</label>
+    <textarea id="message" placeholder="Example: HELLO WORLD">HELLO WORLD</textarea>
+    <label for="shift">Shift key (0–25)</label>
+    <input id="shift" type="number" min="0" max="25" value="3">
+    <div>
+      <button id="encryptBtn">Encrypt message</button>
+      <button id="decryptBtn" class="secondary">Decrypt message</button>
+      <button id="clearBtn" class="secondary">Clear</button>
+    </div>
+    <label for="output">Result</label>
+    <div id="output" class="result" aria-live="polite">Your result will appear here.</div>
+    <p id="status" class="muted" aria-live="polite"></p>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>2. What is Caesar Cipher?</h2>
+      <p>Caesar Cipher is a <strong>monoalphabetic substitution cipher</strong>. It replaces each English letter with another letter a fixed number of positions ahead in the alphabet.</p>
+      <p><strong>Example:</strong> With a shift of 3, A becomes D, B becomes E, and HELLO becomes KHOOR.</p>
+      <div class="alphabet">Plain:  ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>Shift 3: DEFGHIJKLMNOPQRSTUVWXYZABC</div>
+    </div>
+    <div class="card">
+      <h2>3. How the algorithm works</h2>
+      <ol>
+        <li>Read each character in the message.</li>
+        <li>If it is a letter, find its position from 0 to 25.</li>
+        <li>Add the shift key for encryption.</li>
+        <li>Use modulo 26 so the alphabet wraps around.</li>
+        <li>For decryption, subtract the shift key instead.</li>
+        <li>Keep non-letter characters unchanged.</li>
+      </ol>
+      <p><strong>Formula:</strong> Encryption: C = (P + K) mod 26<br>Decryption: P = (C − K) mod 26</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4. Limitations and drawbacks</h2>
+    <ul>
+      <li><strong>Very small key space:</strong> There are only 26 possible shifts, including zero, so trying every key is easy.</li>
+      <li><strong>Frequency patterns remain:</strong> Common letters in the original language remain common in the encrypted text, only shifted.</li>
+      <li><strong>Same letter, same replacement:</strong> Repeated letters always encrypt to the same letters.</li>
+      <li><strong>No integrity protection:</strong> The cipher does not tell the receiver whether a message was changed.</li>
+      <li><strong>No modern key management:</strong> It has no secure way to exchange or protect secret keys.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>5. Attacks on Caesar Cipher</h2>
+    <h3>Brute-force attack</h3>
+    <p>An attacker can try all 26 possible shift values and inspect the results. Because the number of keys is tiny, this attack is practical.</p>
+    <h3>Frequency analysis</h3>
+    <p>An attacker studies how often letters appear. In English, letters such as E and T are common. The attacker can compare repeated patterns with normal language patterns to make a guess about the shift.</p>
+    <h3>Known-plaintext attack</h3>
+    <p>If an attacker knows a piece of the original message and its encrypted version, the shift can be worked out by comparing the matching letters. The same shift can then reveal other text encrypted with that key.</p>
+    <p class="muted"><strong>Learning point:</strong> These attacks demonstrate why a simple shift cipher should not be used for real confidential communication.</p>
+  </section>
+
+  <section class="card">
+    <h2>6. Countermeasures and safer alternatives</h2>
+    <ul>
+      <li>Do not use Caesar Cipher to protect passwords, personal data, or confidential messages.</li>
+      <li>For real applications, use established modern cryptography such as authenticated encryption (for example, AES-GCM) through trusted, maintained libraries.</li>
+      <li>Use strong random keys and follow secure key-storage and key-management practices.</li>
+      <li>Use secure communication protocols such as HTTPS/TLS when sending data over a network.</li>
+      <li>Keep cryptographic software and dependencies updated and reviewed.</li>
+    </ul>
+    <p><strong>Important:</strong> Changing the Caesar shift or hiding the shift value does not make this cipher secure.</p>
+  </section>
+
+  <section class="card">
+    <h2>7. Real-life applications</h2>
+    <ul>
+      <li><strong>Education:</strong> Teaching the basic ideas of encryption, keys, substitution, and decryption.</li>
+      <li><strong>Puzzles and games:</strong> Creating simple coded clues and recreational messages.</li>
+      <li><strong>Historical study:</strong> Understanding how early substitution methods worked.</li>
+    </ul>
+    <p>Caesar Cipher is not used as a suitable modern security method for protecting real-world sensitive information.</p>
+  </section>
+
+  <section class="card">
+    <h2>8. Quick project summary</h2>
+    <table>
+      <tr><th>Item</th><th>Explanation</th></tr>
+      <tr><td>Cipher type</td><td>Classical substitution cipher</td></tr>
+      <tr><td>Key</td><td>A shift from 0 to 25</td></tr>
+      <tr><td>Encryption</td><td>Move letters forward by the key</td></tr>
+      <tr><td>Decryption</td><td>Move letters backward by the key</td></tr>
+      <tr><td>Main weakness</td><td>Only 26 possible shifts</td></tr>
+      <tr><td>Modern security</td><td>Use vetted modern encryption instead</td></tr>
+    </table>
+  </section>
+</main>
+<footer>Caesar Cipher — Information Security Educational Project</footer>
+<script>
+const message = document.getElementById('message');
+const shiftInput = document.getElementById('shift');
+const output = document.getElementById('output');
+const status = document.getElementById('status');
+
+function getShift() {
+  const raw = Number(shiftInput.value);
+  if (!Number.isInteger(raw) || raw < 0 || raw > 25) {
+    status.textContent = 'Please enter a whole-number shift from 0 to 25.';
+    return null;
+  }
+  status.textContent = '';
+  return raw;
+}
+function transform(text, shift) {
+  return [...text].map(ch => {
+    const code = ch.charCodeAt(0);
+    if (code >= 65 && code <= 90) return String.fromCharCode((code - 65 + shift + 26) % 26 + 65);
+    if (code >= 97 && code <= 122) return String.fromCharCode((code - 97 + shift + 26) % 26 + 97);
+    return ch;
+  }).join('');
+}
+document.getElementById('encryptBtn').addEventListener('click', () => {
+  const key = getShift(); if (key === null) return;
+  output.textContent = transform(message.value, key);
+  status.textContent = 'Encryption complete. Keep the same shift key for decryption.';
+});
+document.getElementById('decryptBtn').addEventListener('click', () => {
+  const key = getShift(); if (key === null) return;
+  output.textContent = transform(message.value, -key);
+  status.textContent = 'Decryption complete.';
+});
+document.getElementById('clearBtn').addEventListener('click', () => {
+  message.value = ''; output.textContent = 'Your result will appear here.'; status.textContent = '';
+});
+</script>
+</body>
+</html>
